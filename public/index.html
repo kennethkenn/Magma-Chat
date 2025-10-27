@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magma Chat | Secure E2EE Messaging</title>
+  <meta name="description"
+    content="A scalable real-time messaging application with private chats, group rooms, and live notifications">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <!-- Login Screen -->
+  <div id="login-screen" class="screen active">
+    <div class="login-container">
+      <div class="login-card">
+        <div class="logo">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 4L4 60H60L32 4Z" fill="url(#gradient1)" />
+            <path d="M32 14L14 50H50L32 14Z" fill="#0f0f10" />
+            <circle cx="32" cy="40" r="6" fill="#f97316" />
+            <defs>
+              <linearGradient id="gradient1" x1="32" y1="4" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f97316" />
+                <stop offset="1" stop-color="#ef4444" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1>Magma Chat</h1>
+        <p class="subtitle">Secure, End-to-End Encrypted Messaging</p>
+
+        <div class="input-group">
+          <label for="username-input">Username</label>
+          <input type="text" id="username-input" placeholder="Enter username" required minlength="2" maxlength="20"
+            autocomplete="off">
+        </div>
+
+        <div class="input-group">
+          <label for="password-input">Password</label>
+          <input type="password" id="password-input" placeholder="Enter password" required minlength="6"
+            autocomplete="off">
+        </div>
+
+        <div class="auth-buttons">
+          <button id="login-btn" class="btn btn-primary">Login</button>
+          <button id="register-btn" class="btn btn-secondary">Register</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Screen -->
+  <div id="chat-screen" class="screen">
+    <div class="chat-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Magma</h2>
+          <div class="user-info-container">
+            <div class="user-info">
+              <div class="avatar" id="current-user-avatar"></div>
+              <span id="current-username"></span>
+            </div>
+            <button id="logout-btn" class="icon-btn" title="Logout">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab active" id="rooms-tab" data-tab="rooms">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path
+                d="M3 6C3 4.89543 3.89543 4 5 4H15C16.1046 4 17 4.89543 17 6V14C17 15.1046 16.1046 16 15 16H5C3.89543 16 3 15.1046 3 14V6Z"
+                stroke="currentColor" stroke-width="1.5" />
+              <path d="M3 8H17" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            Rooms
+          </button>
+          <button class="tab" id="users-tab" data-tab="users">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5" />
+              <path d="M5 16C5 13.7909 6.79086 12 9 12H11C13.2091 12 15 13.7909 15 16" stroke="currentColor"
+                stroke-width="1.5" />
+            </svg>
+            Users
+          </button>
+        </div>
+
+        <!-- Rooms List -->
+        <div class="tab-content active" id="rooms-content">
+          <div class="section-header">
+            <h3>Channels</h3>
+            <button id="create-room-btn" class="icon-btn" title="Create Room">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 4V14M4 9H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+          <div id="rooms-list" class="list"></div>
+        </div>
+
+        <!-- Users List -->
+        <div class="tab-content" id="users-content">
+          <div class="section-header">
+            <h3>Online Users</h3>
+            <span id="user-count" class="count">0</span>
+          </div>
+          <div id="users-list" class="list"></div>
+        </div>
+      </aside>
+
+      <!-- Main Chat Area -->
+      <main class="chat-main">
+        <div class="chat-header">
+          <div class="chat-title">
+            <h2 id="current-chat-name">General</h2>
+            <span id="chat-status" class="status"></span>
+          </div>
+        </div>
+
+        <div class="messages-container" id="messages-container">
+          <div class="messages" id="messages"></div>
+          <div id="typing-indicator" class="typing-indicator hidden"></div>
+        </div>
+
+        <div class="message-input-container">
+          <div id="message-form-container"> <!-- Changed from form to div to avoid submit issues if any -->
+            <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" maxlength="1000">
+            <button id="send-btn" class="btn btn-send" title="Send message">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M3 10L17 3L10 17L8 11L3 10Z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Room Modal -->
+  <div id="create-room-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Create New Room</h3>
+        <button class="close-modal" id="close-room-modal">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M5 5L15 15M5 15L15 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <form id="create-room-form">
+        <div class="input-group">
+          <label for="room-name-input">Room Name</label>
+          <input type="text" id="room-name-input" placeholder="Enter room name" required minlength="2" maxlength="30">
+        </div>
+        <button type="submit" class="btn btn-primary">Create Room</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
