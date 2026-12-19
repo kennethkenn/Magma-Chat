@@ -46,8 +46,8 @@ A secure, real-time messaging application featuring **End-to-End Encryption (E2E
 
 1.  **Clone the repository**
     ```bash
-    git clone https://github.com/yourusername/magma-chat.git
-    cd magma-chat
+    git clone https://github.com/kennethkenn/Magma-Chat.git
+    cd Magma-Chat
     ```
 
 2.  **Install dependencies**
